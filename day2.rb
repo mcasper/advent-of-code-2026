@@ -1,8 +1,4 @@
-def solve(day, part)
-  klass = Object.const_get("Day#{day}")
-  answer = klass.new.public_send(:"part#{part}")
-  puts "Day #{day}, part #{part} answer: #{answer}"
-end
+require_relative "solver"
 
 class Day2
   COLOR_ORDER = [
@@ -84,5 +80,4 @@ class Day2
   end
 end
 
-solve(2, 1)
-solve(2, 2)
+Solver.new(Day2).solve
