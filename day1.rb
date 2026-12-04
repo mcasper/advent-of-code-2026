@@ -10,14 +10,19 @@ class Day1
       .group_by { |x| x }
       .map { |id, occ| [id, occ.count] }
       .sort_by { |_id, count| count }
-      .reverse
-      .first(3)
+      .last(3)
       .map { |id, _count| id }
       .reduce(:*)
   end
 
   def part2
-    1
+    crate_ids
+      .group_by { |x| x }
+      .map { |id, occ| [id, occ.count] }
+      .sort_by { |_id, count| count }
+      .first(3)
+      .map { |id, _count| id }
+      .reduce(:*)
   end
 
   private
