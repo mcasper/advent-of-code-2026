@@ -13,6 +13,8 @@ class Day4 < Day
   end
 
   def part2
+    barcode = input.split.join("")
+    find_minimum_instruction(barcode).size
   end
 
   private
@@ -38,6 +40,10 @@ class Day4 < Day
     while shortest_instruction.nil?
       next_gen = []
 
+      if search_space.empty?
+        raise "Noooo"
+      end
+
       search_space.each do |space|
         next_barcode_char = barcode[space.size]
         if next_barcode_char.nil?
@@ -45,7 +51,7 @@ class Day4 < Day
         end
 
         next_set = if next_barcode_char == "?"
-                     all_colors.map { |c| space + c }
+                     [space + "*"]
                    else
                      [space + next_barcode_char]
                    end
@@ -53,10 +59,10 @@ class Day4 < Day
         next_set.each do |n|
           if valid_instruction?(barcode, n)
             return n
+          else
+            next_gen << n
           end
         end
-
-        next_gen += next_set
       end
 
       search_space = next_gen
@@ -67,12 +73,29 @@ class Day4 < Day
 
   def valid_instruction?(barcode, instruction)
     instruction_i = 0
+    wildcards = {}
+
+    if instruction.size > barcode.size
+      return false
+    end
 
     barcode.split("").each do |barcode_char|
       instruction_char = instruction[instruction_i]
 
-      if barcode_char != "?" && barcode_char != instruction_char
-        return false
+      if instruction_char == "*"
+        if barcode_char == "?"
+          # all good
+        else
+          seen = wildcards[instruction_i]
+          if !seen.nil? && seen != barcode_char
+            return false
+          end
+          wildcards[instruction_i] = barcode_char
+        end
+      else
+        if barcode_char != "?" && barcode_char != instruction_char
+          return false
+        end
       end
 
       if instruction_i >= instruction.size - 1
@@ -92,6 +115,7 @@ class Day4Test < Minitest::Test
   end
 
   def test_part2
+    assert_equal 16, Day4.new("day4.example2.txt").part2
   end
 end
 
