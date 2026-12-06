@@ -20,7 +20,30 @@ class Day5 < Day
   end
 
   def part2
-    0
+    buttons = input.split(" ")
+    search_space = [Microwave.new]
+    numbers_produced = {0 => {}}
+
+    while search_space.any?
+      next_gen = []
+
+      search_space.each do |space|
+        buttons.each do |button|
+          next if numbers_produced.fetch(space.display)[button]
+          numbers_produced[space.display][button] = true
+
+          duped_s = space.duplicate
+          duped_s.press(button)
+
+          numbers_produced[duped_s.display] ||= {}
+          next_gen << duped_s
+        end
+      end
+
+      search_space = next_gen
+    end
+
+    numbers_produced.keys.sum
   end
 end
 
@@ -45,8 +68,12 @@ end
 class Microwave
   attr_reader :display
 
-  def initialize
-    @display = 0
+  def initialize(display = 0)
+    @display = display
+  end
+
+  def duplicate
+    Microwave.new(@display)
   end
 
   def press(button)
@@ -78,7 +105,9 @@ class Microwave
         raise "Unable to handle button #{button}"
       end
 
-    @display = new_value
+    if new_value <= 9999
+      @display = new_value
+    end
   end
 end
 
@@ -88,7 +117,7 @@ class Day5Test < Minitest::Test
   end
 
   def test_part2
-    # assert_equal 16, Day5.new("day5.example2.txt").part2
+    assert_equal 35332647, Day5.new("day5.example.txt").part2
   end
 end
 
